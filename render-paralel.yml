@@ -1,0 +1,129 @@
+name: render-paralel
+
+# Render video penuh dari HP: Actions > render-paralel > Run workflow.
+#  mode "uji"  : render 60 frame pertama di 2 shard lalu gabung (mengetes langkah gabung + kecepatan)
+#  mode "full" : render semua frame ke banyak shard, gabung, lalu pasang audio
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "uji atau full"
+        type: choice
+        default: uji
+        options:
+          - uji
+          - full
+      composition:
+        description: "ID komposisi Remotion"
+        default: DemoShort
+      total_frames:
+        description: "Jumlah frame total (mode full)"
+        default: "2915"
+      shards:
+        description: "Jumlah job paralel (maks 20 di akun gratis)"
+        default: "20"
+      scale:
+        description: "Skala (1 = 1080x1920, 1.3333 = 1440x2560)"
+        default: "1"
+      concurrency:
+        description: "Frame paralel per job"
+        default: "2"
+      audio_path:
+        description: "File audio untuk dipasang (kosongkan jika tanpa audio)"
+        default: video/lake-peigneur/voice/voice.wav
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          if [ "${{ inputs.mode }}" = "uji" ]; then total=60; shards=2; else total=${{ inputs.total_frames }}; shards=${{ inputs.shards }}; fi
+          per=$(( (total + shards - 1) / shards ))
+          json=""
+          for i in $(seq 0 $((shards-1))); do
+            s=$((i*per)); e=$(( (i+1)*per - 1 ))
+            [ $e -ge $total ] && e=$((total-1))
+            [ $s -gt $e ] && break
+            json="$json{\"i\":$i,\"start\":$s,\"end\":$e},"
+          done
+          json="[${json%,}]"
+          echo "matrix={\"include\":$json}" >> "$GITHUB_OUTPUT"
+          echo "total=$total shards=$shards per=$per" >> "$GITHUB_STEP_SUMMARY"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pasang dependensi
+        run: npm install --no-audit --no-fund
+
+      - name: Render shard ${{ matrix.i }} (${{ matrix.start }}-${{ matrix.end }})
+        run: |
+          part=$(printf "part_%03d.mp4" ${{ matrix.i }})
+          node scripts/ci-shard.mjs \
+            --comp "${{ inputs.composition }}" \
+            --start ${{ matrix.start }} --end ${{ matrix.end }} \
+            --scale "${{ inputs.scale }}" \
+            --concurrency "${{ inputs.concurrency }}" \
+            --out "out/$part" | tee shard.log
+          tail -1 shard.log >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: out/part_*.mp4
+          retention-days: 3
+
+  merge:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+
+      - name: Gabung potongan
+        run: |
+          ls -la parts
+          for f in $(ls parts/part_*.mp4 | sort); do echo "file '$PWD/$f'"; done > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy video_noaudio.mp4
+
+      - name: Pasang audio
+        run: |
+          mkdir -p out
+          AUDIO="${{ inputs.audio_path }}"
+          if [ "${{ inputs.mode }}" = "full" ] && [ -n "$AUDIO" ] && [ -f "$AUDIO" ]; then
+            ffmpeg -y -i video_noaudio.mp4 -i "$AUDIO" -map 0:v:0 -map 1:a:0 \
+              -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest out/final.mp4
+          else
+            cp video_noaudio.mp4 out/final.mp4
+          fi
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of default=nw=1 out/final.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: out/final.mp4
+          retention-days: 7
