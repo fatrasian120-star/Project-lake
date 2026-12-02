@@ -1,13 +1,17 @@
 name: render-stills
 
 # Cek tampilan dari HP: Actions > render-stills > Run workflow.
-# Hasil JPG otomatis di-commit ke folder preview/stills/ supaya bisa dibuka langsung di aplikasi GitHub.
+# Hasil JPG di-commit ke folder preview/stills/ di repo ini, jadi bisa dibuka langsung di aplikasi GitHub.
+# Kerangka Remotion diambil otomatis dari repo framework; file repo ini ditimpakan di atasnya.
 on:
   workflow_dispatch:
     inputs:
       composition:
         description: "ID komposisi Remotion"
         default: DemoShort
+      framework_repo:
+        description: "Repo framework (publik)"
+        default: ancisaltylayty/2d-in-3d-animation-agent
       frames:
         description: "Nomor frame dipisah koma"
         default: "35,355,1050"
@@ -23,16 +27,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - name: Ambil repo proyek
+        uses: actions/checkout@v4
+        with:
+          path: proj
+
+      - name: Ambil framework
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.framework_repo }}
+          path: fw
+
+      - name: Timpakan proyek di atas framework
+        run: rsync -a --exclude .git proj/ fw/
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Pasang dependensi
+        working-directory: fw
         run: npm install --no-audit --no-fund
 
+      - name: Siapkan audio dummy
+        working-directory: fw
+        run: |
+          mkdir -p public
+          for n in demo_mix.wav saham_mix.wav; do
+            [ -f "public/$n" ] || ffmpeg -y -f lavfi -i anullsrc=r=48000:cl=mono -t 120 "public/$n"
+          done
+
       - name: Render still
+        working-directory: fw
         run: |
           node scripts/ci-stills.mjs \
             --comp "${{ inputs.composition }}" \
@@ -43,10 +69,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: stills
-          path: preview/stills/
+          path: fw/preview/stills/
 
       - name: Simpan ke repo
         run: |
+          mkdir -p proj/preview/stills
+          cp fw/preview/stills/*.jpg proj/preview/stills/
+          cd proj
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add preview/stills
