@@ -1,0 +1,74 @@
+[
+ {
+  "id": 1,
+  "name": "hook",
+  "start": 0.0,
+  "end": 4.368,
+  "text": "Sebuah lubang selebar empat belas inci... menelan satu danau utuh.",
+  "startFrame": 0,
+  "endFrame": 131
+ },
+ {
+  "id": 2,
+  "name": "setting",
+  "start": 4.818,
+  "end": 19.914,
+  "text": "Louisiana, tahun seribu sembilan ratus delapan puluh. Danau Peigneur cuma sedalam tiga meter, tempat favorit orang memancing. Tapi jauh di bawah dasarnya, ada tambang garam yang sudah menggali sejak seribu sembilan ratus sembilan belas.",
+  "startFrame": 145,
+  "endFrame": 597
+ },
+ {
+  "id": 3,
+  "name": "aksi",
+  "start": 20.264,
+  "end": 44.096,
+  "text": "Pagi itu, sebuah rig pengebor minyak bekerja di atas danau. Mata bornya tersangkut. Lalu terdengar suara-suara aneh. Para kru memilih lari. Di bawah sana, para penambang melihat air mulai mengalir di lantai terowongan. Air tawar ternyata melarutkan garam. Jadi lubangnya melebar. Dan melebar lagi.",
+  "startFrame": 608,
+  "endFrame": 1323
+ },
+ {
+  "id": 4,
+  "name": "snap",
+  "start": 44.446,
+  "end": 57.358,
+  "text": "Lalu rig itu tenggelam. Disusul tiga belas tongkang, kapal, pepohonan, dan sebagian pulau. Pusaran itu begitu kuat sampai kanal sepanjang sembilan belas kilometer mengalir terbalik.",
+  "startFrame": 1333,
+  "endFrame": 1721
+ },
+ {
+  "id": 5,
+  "name": "deadpan",
+  "start": 57.758,
+  "end": 64.958,
+  "text": "Untungnya, tidak ada satu pun orang yang meninggal. Sialnya, danaunya tidak seberuntung itu.",
+  "startFrame": 1733,
+  "endFrame": 1949
+ },
+ {
+  "id": 6,
+  "name": "analogi",
+  "start": 65.358,
+  "end": 75.798,
+  "text": "Bayangkan bak mandi yang sumbatnya dicabut. Bedanya, dinding lubang ini terbuat dari garam. Makin deras airnya, makin besar lubangnya.",
+  "startFrame": 1961,
+  "endFrame": 2274
+ },
+ {
+  "id": 7,
+  "name": "konsekuensi",
+  "start": 76.148,
+  "end": 89.012,
+  "text": "Siapa yang salah? Tidak pernah terbukti. Bor salah tempat, atau peta tambangnya yang keliru. Yang jelas, perusahaan bor dan kontraktornya akhirnya membayar ganti rugi.",
+  "startFrame": 2284,
+  "endFrame": 2670
+ },
+ {
+  "id": 8,
+  "name": "twist",
+  "start": 89.362,
+  "end": 96.562,
+  "text": "Danau dangkal itu kini jadi salah satu danau terdalam di Louisiana. Semua gara-gara satu lubang kecil.",
+  "startFrame": 2681,
+  "endFrame": 2897
+ }
+]
