@@ -68,6 +68,9 @@ export const layersAt = (f: number): { id: number; alpha: number }[] => {
 export const RIG_IDS = [6, 7, 8, 9, 13, 14];
 export const RIG_CREW_IDS = [6, 7, 8, 9];
 export const WHIRL_IDS = [13, 14, 15];
+export const WHIRL_FX_IDS = [13, 14, 15, 16, 17];
+export const TUB_IDS = [18, 19, 20];
+export const SHORE_CAST_IDS = [21, 22, 23, 24];
 export const LAKE_CAST_IDS = [1, 2, 3, 4, 16, 17, 25, 26];
 export const MINE_CAST_IDS = [10, 11, 12];
 
@@ -75,6 +78,7 @@ export type WorldState = {
   id: number; f: number; t: number; u: number;
   setKind: SetKind; showRig: boolean; showBoat: boolean; showStars: boolean; showMoon: boolean; flood: number;
   rig: { y: number; rx: number; rz: number; sx: number };
+  tub: { lvl: number; drain: number; plugVis: boolean; plugLift: number }; gaugeY: number;
 };
 
 // ---------------- Fase 2 (beat 3-4): rig bergetar lalu tenggelam, pusaran, tongkang, kanal ----------------
@@ -96,8 +100,19 @@ export const rigPose = (id: number, f: number) => {
   return { y, rx, rz, sx };
 };
 
-/** ukuran pusaran (meter), 0 = belum ada */
-export const whirlSize = (f: number) => (f < WHIRL_F0 ? 0 : 3 + 12 * smooth((f - WHIRL_F0) / 120));
+/** ukuran pusaran (meter), 0 = belum ada; mengecil lagi di shot 16-17 */
+export const whirlSize = (f: number) =>
+  f < WHIRL_F0 ? 0 : f < 1728 ? 3 + 12 * smooth((f - WHIRL_F0) / 120) : 15 * (1 - smooth((f - 1728) / 228));
+
+/** bak mandi (shot 18-20): sumbat dicabut ~f2018-2046, air surut, lubang bergaris garam melebar */
+export const tubPose = (f: number) => ({
+  lvl: f < 2030 ? 0.62 : 0.62 - 0.57 * smooth((f - 2030) / 230),
+  drain: f < 2030 ? 0 : 0.09 + 0.55 * smooth((f - 2052) / 225),
+  plugVis: f < 2048,
+  plugLift: f < 2018 ? 0 : 1.2 * easeOut((f - 2018) / 28),
+});
+/** tiang ukur tenggelam di shot 25-26: danau yang dangkal kini dalam */
+export const gaugeY = (id: number, f: number) => (id === 25 || id === 26 ? -2.7 * smooth((f - 2700) / 100) : 0);
 
 /** 13 tongkang (i 0-12) + 4 pohon hanyut (i 13-16) berputar masuk ke pusaran di shot 14 */
 export const DRIFT_N = 17;
@@ -129,8 +144,8 @@ export const worldState = (id: number, f: number): WorldState => {
   const flood = id === 10 ? lerp(0.15, 0.6, u) : id === 11 ? lerp(0.6, 0.8, u) : id === 12 ? lerp(0.8, 1, u) : 0;
   return {
     id, f, t, u, setKind: s.kind,
-    showRig: RIG_IDS.includes(id), showBoat: s.kind === "lake" && !RIG_IDS.includes(id) && !WHIRL_IDS.includes(id),
-    showStars: false, showMoon: false, flood, rig: rigPose(id, f),
+    showRig: RIG_IDS.includes(id), showBoat: s.kind === "lake" && !RIG_IDS.includes(id) && !WHIRL_IDS.includes(id) && !TUB_IDS.includes(id),
+    showStars: false, showMoon: false, flood, rig: rigPose(id, f), tub: tubPose(f), gaugeY: gaugeY(id, f),
   };
 };
 
@@ -179,9 +194,9 @@ const S10b = (f: number) => dolly([-0.5, 0.55, -2.6], [0.6, 0.2, -6.0], pushK(f,
 
 // ---- Fase 2: beat 3-4 ----
 // Shot 6 (3a): rig bekerja di atas danau, wide dari sisi perahu, push-in pelan.
-const S6 = (f: number) => dolly([5.2, 2.4, 2.6], [0.0, 4.6, -8.0], pushK(f, 609, 0.0018), { fov: 46, roll: -0.02 });
+const S6 = (f: number) => dolly([4.4, 1.7, 0.2], [0.0, 3.9, -8.0], pushK(f, 609, 0.0018), { fov: 46, roll: -0.02 });
 // Shot 8 (3c): suara aneh; kamera dekat dek, entakan kecil dari tremor rig.
-const S8 = (f: number) => dolly([-1.6, 1.55, -3.9], [0.1, 1.45, -6.6], pushK(f, 807, 0.004, 0.008, 16), { fov: 36, roll: 0.03 });
+const S8 = (f: number) => dolly([-0.7, 1.5, -3.4], [-0.6, 1.4, -6.6], pushK(f, 807, 0.004, 0.008, 16), { fov: 36, roll: 0.03 });
 // Shot 9 (3d): kru berlari ke kanan; kamera ikut (tracking).
 const S9 = (f: number): Shot => {
   const cx = lerp(-0.2, 2.4, smooth((f - 888) / 63));
@@ -189,7 +204,7 @@ const S9 = (f: number): Shot => {
 };
 // Shot 11-12 (3f-3g): genangan melebar, sudut rendah lalu push-in ke wajah penambang.
 const S11 = (f: number) => dolly([-0.35, 0.6, -1.2], [0.5, 0.25, -6.8], pushK(f, 1098, 0.003), { fov: 36, roll: -0.06 });
-const S12 = (f: number) => dolly([0.1, 1.25, -2.4], [0.05, 1.1, -5.6], pushK(f, 1188, 0.0035, 0.006, 22), { fov: 34, roll: 0.04 });
+const S12 = (f: number) => dolly([0.5, 1.25, -2.4], [0.55, 1.1, -5.6], pushK(f, 1188, 0.0035, 0.006, 22), { fov: 34, roll: 0.04 });
 // Shot 13 (4a): rig mulai tenggelam, wide tinggi dari samping.
 const S13 = (f: number) => dolly([8.2, 3.2, 3.8], [0, 4.4, -8], pushK(f, 1332, 0.0015), { fov: 50, roll: 0.03 });
 // Shot 14 (4b): udara, orbit pelan di atas pusaran (tongkang + pohon berputar masuk).
@@ -198,7 +213,26 @@ const S14 = (f: number): Shot => {
   return { pos: [24 * Math.cos(a), 24, -8 + 24 * Math.sin(a)], look: [0, 0, -8], fov: 46, roll: 0.02 };
 };
 // Shot 15 (4c): kanal 19 km dari tepi kanan; panah mengalir menuju danau (terbalik).
-const S15 = (f: number) => dolly([44.5, 5.0, -7.5], [12, 0.6, -7.5], pushK(f, 1566, 0.0012), { fov: 42, roll: 0.02 });
+const S15 = (f: number) => dolly([44.5, 9.5, -7.5], [10, 0.1, -7.5], pushK(f, 1566, 0.0012), { fov: 40, roll: 0.02 });
+
+// ---- Fase 2: beat 5-8 ----
+// Shot 16-17 (5a-5b): nelayan lega, lalu kamera menarik mundur ke wide; pusaran mengecil di belakang.
+const S16 = (f: number) => dolly([-0.3, 0.85, 0.6], [-0.25, 0.65, -2.2], pushK(f, 1728, 0.0025), { fov: 32, roll: -0.03 });
+const S17a = (f: number) => dolly([-0.1, 1.0, 0.9], [-0.25, 0.7, -2.2], pushK(f, 1842, 0.002), { fov: 34, roll: 0.02 });
+const S17b = (_f: number): Shot => ({ pos: [5.5, 2.2, 4.0], look: [0.5, 0.6, -5.0], fov: 44, roll: 0.0 });
+// Shot 18-20 (6a-6c): bak mandi mengapung di danau (0,0,-2): wide, lalu lubang pembuangan, lalu lubang melebar.
+const S18 = (f: number) => dolly([3.2, 1.7, 2.2], [0, 0.5, -2.0], pushK(f, 1956, 0.002), { fov: 40, roll: -0.02 });
+const S19 = (f: number) => dolly([1.3, 1.0, -0.6], [0.6, 0.15, -2.0], pushK(f, 2052, 0.0025), { fov: 34, roll: 0.04 });
+const S20 = (f: number) => dolly([0.9, 1.3, -1.1], [0.6, 0.1, -2.0], pushK(f, 2166, 0.003), { fov: 38, roll: -0.04 });
+// Shot 21-24 (7a-7d): dua kru di tepi danau saling menyalahkan (z -31.5, rumput y 0.4).
+const S21 = (f: number) => dolly([0, 1.35, -26.2], [0, 1.25, -31.5], pushK(f, 2277, 0.0015), { fov: 38, roll: 0.0 });
+const S22 = (f: number) => dolly([-1.0, 1.3, -28.0], [-0.7, 1.25, -31.5], pushK(f, 2340, 0.0025, 0.005, 14), { fov: 36, roll: 0.03 });
+const S23 = (f: number) => dolly([1.0, 1.3, -28.0], [0.7, 1.25, -31.5], pushK(f, 2406, 0.0025), { fov: 36, roll: -0.03 });
+const S24 = (f: number) => dolly([0, 1.5, -25.5], [0, 1.3, -31.0], pushK(f, 2520, 0.0015), { fov: 40, roll: 0.0 });
+// Shot 25-26 (8a-8b): golden hour; tiang ukur tenggelam, lalu crane naik ke udara.
+const S25 = (f: number) => dolly([3.4, 1.3, 2.8], [0.9, 0.8, -2.0], pushK(f, 2679, 0.0018), { fov: 42, roll: 0.02 });
+const S26a = (f: number) => dolly([0.2, 0.7, 0.8], [-0.25, 0.6, -2.2], pushK(f, 2811, 0.002), { fov: 34, roll: 0.0 });
+const S26b = (_f: number): Shot => ({ pos: [4.5, 14, 5], look: [0, 0, -6], fov: 44, roll: 0.0 });
 
 const HERO: Record<number, Key[]> = {
   4: [{ f: 270, s: S4a }, { f: 350, dur: 24, s: S4b }],
@@ -207,6 +241,10 @@ const HERO: Record<number, Key[]> = {
   6: [{ f: 609, s: S6 }], 8: [{ f: 807, s: S8 }], 9: [{ f: 888, s: S9 }],
   11: [{ f: 1098, s: S11 }], 12: [{ f: 1188, s: S12 }],
   13: [{ f: 1332, s: S13 }], 14: [{ f: 1398, s: S14 }], 15: [{ f: 1566, s: S15 }],
+  16: [{ f: 1728, s: S16 }], 17: [{ f: 1842, s: S17a }, { f: 1880, dur: 60, s: S17b }],
+  18: [{ f: 1956, s: S18 }], 19: [{ f: 2052, s: S19 }], 20: [{ f: 2166, s: S20 }],
+  21: [{ f: 2277, s: S21 }], 22: [{ f: 2340, s: S22 }], 23: [{ f: 2406, s: S23 }], 24: [{ f: 2520, s: S24 }],
+  25: [{ f: 2679, s: S25 }], 26: [{ f: 2811, s: S26a }, { f: 2830, dur: 90, s: S26b }],
 };
 
 // kamera sementara untuk shot yang belum dikerjakan (diganti per shot di fase berikutnya)

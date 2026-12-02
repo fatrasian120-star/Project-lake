@@ -11,7 +11,7 @@ import {
   Outfit, FrontOpts, SideOpts, INK,
   PAK_BUDI_OUTFIT, BRO_KEVIN_OUTFIT, PAK_DARMA_OUTFIT, BANG_NIK_OUTFIT,
 } from "./toon";
-import { FPS, SHOTS, clamp01, smooth, lerp, WorldState, boatBob, RIG_CREW_IDS, LAKE_CAST_IDS, MINE_CAST_IDS, WHIRL_IDS, SINK_F0, SINK_F1, whirlSize, chevronX } from "./story";
+import { FPS, SHOTS, clamp01, smooth, lerp, WorldState, boatBob, RIG_CREW_IDS, LAKE_CAST_IDS, MINE_CAST_IDS, WHIRL_FX_IDS, TUB_IDS, SHORE_CAST_IDS, SINK_F0, SINK_F1, whirlSize, chevronX, tubPose } from "./story";
 import { LightName } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -236,7 +236,7 @@ const fxMoneyFly = (p: Pen, phase: number) => {
     g.fillStyle = INK;
     g.font = "900 22px 'Segoe UI', Arial, sans-serif";
     g.textAlign = "center";
-    g.fillText("Rp", 0, 8);
+    g.fillText("$", 0, 8);
     g.restore();
   }
   for (const [cx, cy, off] of [[185, 360, 0.5], [335, 350, 1.8], [260, 95, 3.1]] as const) {
@@ -337,6 +337,14 @@ const fxWhirl = (p: Pen) => {
   }
 };
 
+/** tanda tanya kuning pada kanvas 200x260 */
+const fxQuestion = (p: Pen) => {
+  const g = p.g;
+  g.font = "900 220px 'Segoe UI', Arial, sans-serif"; g.textAlign = "center";
+  g.lineJoin = "round"; g.strokeStyle = INK; g.lineWidth = 26; g.strokeText("?", 100, 205);
+  g.fillStyle = "#ffd84a"; g.fillText("?", 100, 205);
+};
+
 /** chevron panah putih menunjuk ke +x pada kanvas 200x200 */
 const fxChevron = (p: Pen) => {
   const g = p.g;
@@ -381,7 +389,7 @@ export const stage = (ws: WorldState, cam: CamInfo): Stage => {
 
   if (LAKE_CAST_IDS.includes(id)) {
     // nelayan duduk di perahu (perahu di 0,0,-2.2; lantai perahu y = 0.2)
-    add(WHO_NELAYAN, -0.25, 0.2 + boatBob(t), -2.2, idle(WHO_NELAYAN, "smile_closed", 1, { mode: "sit" }), 0.82, false);
+    add(WHO_NELAYAN, -0.25, 0.2 + boatBob(t), -2.2, idle(WHO_NELAYAN, id === 16 ? "relief" : id === 17 ? "pained" : id === 25 ? "smile" : "smile_closed", 1, { mode: "sit" }), 0.82, false);
   } else if (RIG_CREW_IDS.includes(id)) {
     // kru di dek rig (dek setinggi y = 0.9, pusat rig 0,0,-8); shot 9 mereka berlari ke kanan (kamera ikut)
     const ex = id === 7 ? "shock" : id === 8 || id === 9 ? "nervous" : "smile";
@@ -401,13 +409,33 @@ export const stage = (ws: WorldState, cam: CamInfo): Stage => {
         out.fx.push({ key: `creak|${tk}`, cw: 300, ch: 300, draw: (p) => fxCreak(p, tk / 6), x: cx, y: cy, z: cz, w: 1.3, h: 1.3, soft: false });
       }
     }
+  } else if (SHORE_CAST_IDS.includes(id)) {
+    // dua kru di tepi danau saling menyalahkan (rumput y 0.4, z -31.5)
+    const e1 = id === 21 ? "nervous" : id === 22 ? "stern" : id === 23 ? "neutral" : "relief";
+    const e2 = id === 21 ? "nervous" : id === 22 ? "neutral" : id === 23 ? "stern" : "relief";
+    add(WHO_KRU1, -0.7, 0.4, -31.5, idle(WHO_KRU1, e1, 1, { facing: 1 }), 0.8);
+    add(WHO_KRU2, 0.7, 0.4, -31.5, idle(WHO_KRU2, e2, -1, { facing: -1 }), 0.8);
+    if (id === 21) {
+      for (const [k, sx] of [[0, -0.7], [1, 0.7]] as const) {
+        out.fx.push({ key: "qmark", cw: 200, ch: 260, draw: (p) => fxQuestion(p), x: sx, y: 2.15 + 0.06 * Math.sin(t * 5 + k * 2), z: -31.5, w: 0.5, h: 0.65 });
+      }
+    }
+    if (id === 22 && f >= 2367) {
+      // stempel "TIDAK TERBUKTI" menghantam (kata "terbukti" ~ f2367)
+      const pop = 1 + 0.8 * Math.max(0, 1 - (f - 2367) / 6);
+      out.fx.push({ key: "stamp", cw: 560, ch: 260, draw: (p) => fxBadge(p, "TIDAK TERBUKTI", "penyebabnya tak pernah jelas", "#f6ecd2", "#d42f2f"), x: 0, y: 1.3, z: -30.8, w: 1.9 * pop, h: 0.88 * pop, rot: -0.12 });
+    }
+    if (id === 24) {
+      const ph = Math.round(t * 10) / 10;
+      out.fx.push({ key: `money|${ph}`, cw: 520, ch: 520, draw: (p) => fxMoneyFly(p, ph), x: 0, y: 1.75, z: -30.6, w: 2.4, h: 2.4, soft: false });
+    }
   } else if (MINE_CAST_IDS.includes(id)) {
     // dua penambang di lorong, menatap air yang merembes di dinding kanan
     const ex = id === 10 ? "nervous" : "shock";
     add(WHO_TAMBANG1, -0.5, 0, -4.6, idle(WHO_TAMBANG1, ex, 1), 0.85);
     add(WHO_TAMBANG2, 0.6, 0, -6.4, idle(WHO_TAMBANG2, ex, 1, { facing: -1 }), 0.85);
   }
-  if (WHIRL_IDS.includes(id)) {
+  if (WHIRL_FX_IDS.includes(id)) {
     // percikan di pangkal rig yang tenggelam (shot 13-14 awal)
     if (id === 13 && f >= SINK_F0 - 6 && f < SINK_F1) {
       for (const [k, sx] of [[0, -2.7], [1, 2.7]] as const) {
@@ -431,6 +459,14 @@ export const stage = (ws: WorldState, cam: CamInfo): Stage => {
       for (let k = 0; k < 10; k++) {
         out.fx.push({ key: "chev", cw: 200, ch: 200, draw: (p) => fxChevron(p), x: chevronX(f, k), y: 0.47, z: -7.5, w: 1.5, h: 1.5, flat: true, rot: Math.PI });
       }
+    }
+  }
+  if (TUB_IDS.includes(id)) {
+    // pusaran kecil di permukaan air bak, ikut turun bersama level air
+    const tp = tubPose(f);
+    if (f >= 2030 && tp.lvl > 0.08) {
+      const sz = 0.4 + 0.9 * (tp.drain / 0.64);
+      out.fx.push({ key: "whirl", cw: 600, ch: 600, draw: (p) => fxWhirl(p), x: 0.6, y: 0.12 + tp.lvl + 0.015 + boatBob(t), z: -2, w: sz, h: sz, flat: true, rot: -t * 4, soft: true });
     }
   }
   void f; void clamp01; void smooth; void hopY;

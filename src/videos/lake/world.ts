@@ -13,7 +13,7 @@ import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
-import { SHOTS, camAt, worldState, ShotDef, boatBob, driftPose } from "./story";
+import { SHOTS, camAt, worldState, ShotDef, boatBob, driftPose, TUB_IDS } from "./story";
 
 export const loadKit = async (): Promise<Kit> => ({});
 
@@ -199,6 +199,16 @@ export class World {
       rg.visible = ws.showRig && ws.rig.y > -10.5;
       rg.position.set(ws.rig.sx, ws.rig.y, -8);
       rg.rotation.set(ws.rig.rx, 0, ws.rig.rz);
+      this.lakeSet.gauge.position.y = ws.gaugeY;
+      const tb = this.lakeSet.tub;
+      tb.root.visible = TUB_IDS.includes(id);
+      if (tb.root.visible) {
+        tb.root.position.set(0, boatBob(ws.t), -2);
+        tb.water.scale.y = Math.max(0.001, ws.tub.lvl);
+        tb.drain.visible = ws.tub.drain > 0.001;
+        tb.drain.scale.set(Math.max(0.001, ws.tub.drain), 1, Math.max(0.001, ws.tub.drain));
+        tb.plug.visible = ws.tub.plugVis; tb.plug.position.y = 0.18 + ws.tub.plugLift;
+      }
       const dr = this.lakeSet.drift;
       dr.visible = id === 14;
       if (dr.visible) dr.children.forEach((c, i) => {

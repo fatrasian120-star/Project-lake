@@ -113,7 +113,8 @@ const waterTex = () => ctex("lakeWaterTex", 512, 512, (g, r) => {
   }
 });
 
-export type LakeSet = { root: THREE.Group; boat: THREE.Group; gauge: THREE.Group; rig: THREE.Group; drift: THREE.Group };
+export type LakeSet = { root: THREE.Group; boat: THREE.Group; gauge: THREE.Group; rig: THREE.Group; drift: THREE.Group;
+  tub: { root: THREE.Group; water: THREE.Mesh; drain: THREE.Group; plug: THREE.Mesh } };
 
 export const buildLakeSet = (): LakeSet => {
   const root = new THREE.Group(), boat = new THREE.Group(), gauge = new THREE.Group(), rig = new THREE.Group();
@@ -221,8 +222,36 @@ export const buildLakeSet = (): LakeSet => {
   }
   drift.visible = false;
 
-  root.add(boat, gauge, rig, drift);
-  return { root, boat, gauge, rig, drift };
+  // ---- bak mandi (analogi, shot 18-20): mengapung di (0,0,-2); lubang pembuangan di x 0.6 ----
+  const tubRoot = new THREE.Group(), tbb = new Batch();
+  const tubM = lam("lkTub", () => ({ color: "#f3efe6" }));
+  const tubIn = lam("lkTubIn", () => ({ color: "#d6e2ea" }));
+  for (const sz of [-1, 1]) tbb.add(new THREE.BoxGeometry(3.2, 0.9, 0.12).translate(0, 0.45, sz * 0.7), tubM);
+  for (const sx of [-1, 1]) tbb.add(new THREE.BoxGeometry(0.12, 0.9, 1.52).translate(sx * 1.6, 0.45, 0), tubM);
+  tbb.add(new THREE.BoxGeometry(3.2, 0.12, 1.52).translate(0, 0.06, 0), tubIn);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) tbb.add(new THREE.BoxGeometry(0.22, 0.14, 0.22).translate(sx * 1.35, -0.04, sz * 0.55), trimM);
+  tbb.build(tubRoot, true);
+  const tubWater = new THREE.Mesh(new THREE.BoxGeometry(2.96, 1, 1.28).translate(0, 0.5, 0), lam("lkTubWater", () => ({ color: "#62c4ea" })));
+  tubWater.position.y = 0.12; tubWater.receiveShadow = true; tubWater.scale.y = 0.62;
+  const saltM = lam("lkSalt", () => ({ color: "#f4eaf6" })), holeM2 = lam("lkHole2", () => ({ color: "#0c1822" }));
+  const tubDrain = new THREE.Group();
+  const ringM = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.03, 28), saltM);
+  const holeMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.04, 28), holeM2);
+  holeMesh.position.y = 0.012;
+  tubDrain.add(ringM, holeMesh);
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2, c = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12 + 0.05 * (k % 3), 0.28), saltM);
+    c.position.set(1.12 * Math.cos(a), 0.06, 1.12 * Math.sin(a)); c.rotation.y = k * 0.7; c.castShadow = true;
+    tubDrain.add(c);
+  }
+  tubDrain.position.set(0.6, 0.135, 0); tubDrain.scale.set(0.001, 1, 0.001); tubDrain.visible = false;
+  const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.12, 14), lam("lkPlug", () => ({ color: "#9aa6b0" })));
+  plug.position.set(0.6, 0.18, 0); plug.castShadow = true;
+  tubRoot.add(tubWater, tubDrain, plug);
+  tubRoot.position.set(0, 0, -2); tubRoot.visible = false;
+
+  root.add(boat, gauge, rig, drift, tubRoot);
+  return { root, boat, gauge, rig, drift, tub: { root: tubRoot, water: tubWater, drain: tubDrain, plug } };
 };
 
 // ===============================================================================================================
