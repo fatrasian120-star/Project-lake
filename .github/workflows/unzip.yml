@@ -1,0 +1,52 @@
+name: unzip
+
+# Ekstrak file zip yang sudah diunggah ke repo (dari HP): Actions > unzip > Run workflow.
+# Isi zip dikeluarkan ke folder repo (struktur folder dipertahankan), lalu zip-nya dihapus.
+# Catatan: folder .github/ di dalam zip sengaja dilewati (GitHub melarang workflow mengubah file workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: "Path file zip di repo"
+        default: lake-src.zip
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak zip
+        env:
+          ZIP: ${{ inputs.zip_path }}
+        run: |
+          python3 - <<'PY'
+          import os, zipfile
+          zp = os.environ["ZIP"]
+          n = 0
+          with zipfile.ZipFile(zp) as z:
+              for m in z.infolist():
+                  name = m.filename
+                  if m.is_dir() or name.startswith("/") or ".." in name.split("/") or name.startswith(".github/") or name.startswith("__MACOSX/"):
+                      continue
+                  os.makedirs(os.path.dirname(name) or ".", exist_ok=True)
+                  with z.open(m) as src, open(name, "wb") as dst:
+                      dst.write(src.read())
+                  n += 1
+          print(f"{n} file diekstrak dari {zp}")
+          PY
+
+      - name: Hapus zip dan simpan ke repo
+        env:
+          ZIP: ${{ inputs.zip_path }}
+        run: |
+          rm -f "$ZIP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "unzip: ${ZIP}"
+          git push
