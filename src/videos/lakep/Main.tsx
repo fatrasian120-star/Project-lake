@@ -2,9 +2,9 @@ import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { LOCS, SHOTS, Shot } from "./plan";
 import { R, clamp } from "./kit";
-import { Grass, Plate } from "./Scene";
+import { Grass, Plate, World } from "./Scene";
 import { Actor } from "./Actor";
-import { FxBack, FxFront } from "./Fx";
+import { FxBack, FxFront, FxWorld } from "./Fx";
 import { Caption, FlashLayer, Grade, Label, TONES, useFont } from "./Overlay";
 
 const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
@@ -32,9 +32,10 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
     <AbsoluteFill style={{ opacity }}>
       <AbsoluteFill style={{ filter: tone.filter, transform: `translate(${sx}px, ${sy}px) scale(1.02)` }}>
         <Plate loc={shot.loc} t={t} len={len} cam={shot.cam} />
+        <World cam={shot.cam} t={t} len={len}><FxWorld {...fxProps} /></World>
         <FxBack {...fxProps} />
         {(shot.actors ?? []).map((a, i) => (
-          <Actor key={i} spec={a} t={t} p={p} groundY={loc.ground} filter={tone.actor} />
+          <Actor key={i} spec={a} t={t} p={p} groundY={loc.ground} filter={tone.actor} tone={loc.tone} />
         ))}
         {loc.grass && <Grass t={t} tone={loc.tone} cam={shot.cam} len={len} />}
         <FxFront {...fxProps} />

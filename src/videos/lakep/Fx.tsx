@@ -97,7 +97,8 @@ const Spray: React.FC<{ t: number; sx: number; sy: number }> = ({ t, sx, sy }) =
   </div>
 );
 
-const Flood: React.FC<{ t: number; level: number }> = ({ t, level }) => {
+const Flood: React.FC<{ t: number; level: number; tone: Tone }> = ({ t, level, tone }) => {
+  const mine = tone === "mine";
   const y0 = H * (1 - level);
   const pts = (off: number, amp: number) => {
     let d = "";
@@ -107,9 +108,9 @@ const Flood: React.FC<{ t: number; level: number }> = ({ t, level }) => {
   const fill = (off: number, amp: number) => `${pts(off, amp)}L ${W + 40} ${H} L 0 ${H} Z`;
   return (
     <svg style={abs} width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-      <path d={fill(0, 14)} fill="rgba(46,128,152,.74)" />
-      <path d={fill(22, 10)} fill="rgba(120,200,220,.28)" />
-      <path d={pts(0, 14)} fill="none" stroke="rgba(255,255,255,.55)" strokeWidth={5} />
+      <path d={fill(0, 14)} fill={mine ? "rgba(176,104,50,.62)" : "rgba(46,128,152,.74)"} />
+      <path d={fill(22, 10)} fill={mine ? "rgba(235,170,100,.25)" : "rgba(120,200,220,.28)"} />
+      <path d={pts(0, 14)} fill="none" stroke={mine ? "rgba(255,225,170,.6)" : "rgba(255,255,255,.55)"} strokeWidth={5} />
     </svg>
   );
 };
@@ -135,7 +136,7 @@ const Swirl: React.FC<{ t: number; x: number; y: number; size: number }> = ({ t,
       <g transform={`translate(${x * W} ${y * H}) scale(1 0.62)`}>
         <circle r={r0 * 0.36} fill="url(#swirlCore)" />
         <g transform={`rotate(${t * 2.4})`} opacity={0.8}>
-          {[0, 1, 2].map((j) => <path key={j} d={spiral(j, r0)} fill="none" stroke="#fff" strokeWidth={11 * size} strokeLinecap="round" opacity={0.55} />)}
+          {[0, 1, 2].map((j) => <path key={j} d={spiral(j, r0)} fill="none" stroke="#fff" strokeWidth={9 * size} strokeLinecap="round" opacity={0.42} />)}
         </g>
       </g>
     </svg>
@@ -190,14 +191,21 @@ const Uang: React.FC<{ t: number }> = ({ t }) => (
   </svg>
 );
 
-// lapisan belakang (di atas latar, di bawah karakter)
-export const FxBack: React.FC<P> = ({ fx, fxp, t, p, waterTop }) => (
+// lapisan yang menempel pada latar (dibungkus <World> di Main)
+export const FxWorld: React.FC<P> = ({ fx, fxp, t, p }) => (
+  <>
+    {has(fx, "swirl") && fxp.swirl && <Swirl t={t} x={fxp.swirl.x} y={fxp.swirl.y} size={fxp.swirl.size} />}
+    {has(fx, "debris") && fxp.swirl && <Debris t={t} p={p} x={fxp.swirl.x} y={fxp.swirl.y} size={fxp.swirl.size} />}
+    {has(fx, "spray") && fxp.spray && <Spray t={t} sx={fxp.spray.x} sy={fxp.spray.y} />}
+  </>
+);
+
+// lapisan belakang layar (di atas latar, di bawah karakter)
+export const FxBack: React.FC<P> = ({ fx, fxp, t, waterTop }) => (
   <>
     {has(fx, "haze") && <Haze t={t} />}
     {has(fx, "rays") && <Rays t={t} side={fxp.rays ?? "left"} />}
     {has(fx, "glint") && <Glint t={t} top={waterTop} />}
-    {has(fx, "swirl") && fxp.swirl && <Swirl t={t} x={fxp.swirl.x} y={fxp.swirl.y} size={fxp.swirl.size} />}
-    {has(fx, "debris") && fxp.swirl && <Debris t={t} p={p} x={fxp.swirl.x} y={fxp.swirl.y} size={fxp.swirl.size} />}
     {has(fx, "arrows") && fxp.arrows && <Arrows t={t} y={fxp.arrows.y} dir={fxp.arrows.dir} />}
     {has(fx, "smoke") && <Smoke t={t} />}
   </>
@@ -206,8 +214,7 @@ export const FxBack: React.FC<P> = ({ fx, fxp, t, p, waterTop }) => (
 // lapisan depan (di atas karakter)
 export const FxFront: React.FC<P> = ({ fx, fxp, t, p, tone }) => (
   <>
-    {has(fx, "flood") && fxp.flood && <Flood t={t} level={lerp(fxp.flood[0], fxp.flood[1], p)} />}
-    {has(fx, "spray") && fxp.spray && <Spray t={t} sx={fxp.spray.x} sy={fxp.spray.y} />}
+    {has(fx, "flood") && fxp.flood && <Flood t={t} level={lerp(fxp.flood[0], fxp.flood[1], p)} tone={tone} />}
     {has(fx, "mist") && <Mist t={t} />}
     {has(fx, "dust") && <Dust t={t} tone={tone} />}
     {has(fx, "uang") && <Uang t={t} />}

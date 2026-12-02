@@ -6,7 +6,7 @@ import { FONT, FPS, H, INK, R, W, clamp } from "./kit";
 export const TONES: Record<Tone, { tint: string; tintA: number; vig: number; filter: string; actor: string }> = {
   day: { tint: "255,176,92", tintA: 0.1, vig: 0.45, filter: "contrast(1.06) saturate(1.12)", actor: "none" },
   golden: { tint: "255,140,60", tintA: 0.18, vig: 0.55, filter: "contrast(1.08) saturate(1.18)", actor: "sepia(.2) saturate(1.1)" },
-  mine: { tint: "255,150,70", tintA: 0.12, vig: 0.65, filter: "contrast(1.1) saturate(1.05) brightness(.95)", actor: "brightness(.8) saturate(.92)" },
+  mine: { tint: "255,150,70", tintA: 0.12, vig: 0.65, filter: "contrast(1.1) saturate(1.05) brightness(.95)", actor: "brightness(.95) saturate(.95)" },
   indoor: { tint: "255,200,140", tintA: 0.1, vig: 0.4, filter: "contrast(1.04) saturate(1.08)", actor: "none" },
 };
 
@@ -149,6 +149,8 @@ export const Caption: React.FC = () => {
   const c = CHUNKS[ci];
   const pop = clamp((f - (c.a - 2)) / 4);
   return (
+    <>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.34, background: "linear-gradient(to top, rgba(10,4,0,.62), rgba(10,4,0,0))" }} />
     <div style={{ position: "absolute", left: 90, right: 90, top: H * 0.79, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 70, lineHeight: 1.12, transform: `scale(${0.9 + 0.1 * pop})`, opacity: pop }}>
       {c.words.map((w, j) => {
         const active = f >= w.startFrame && f <= w.endFrame + 2;
@@ -160,6 +162,7 @@ export const Caption: React.FC = () => {
         );
       })}
     </div>
+    </>
   );
 };
 

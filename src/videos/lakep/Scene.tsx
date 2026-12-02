@@ -126,3 +126,13 @@ export const Grass: React.FC<{ t: number; tone: Tone; cam: Cam; len: number }> =
     </svg>
   );
 };
+
+// lapisan yang ikut bergerak/zoom bersama latar (pusaran, puing, percikan menempel di lukisan)
+export const World: React.FC<{ cam: Cam; t: number; len: number; children?: React.ReactNode }> = ({ cam, t, len, children }) => {
+  const c = camAt(cam, t, len);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transformOrigin: `${c.ox}% ${c.oy}%`, transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.rot}deg) scale(${c.z})` }}>
+      {children}
+    </div>
+  );
+};
