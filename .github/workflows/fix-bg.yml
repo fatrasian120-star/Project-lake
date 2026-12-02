@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rapikan gambar
         run: |
+          if [ -e public/bg ] && [ ! -d public/bg ]; then
+            echo "public/bg adalah file, dihapus dulu"
+            git rm -f -q public/bg || rm -f public/bg
+          fi
           mkdir -p public/bg
           shopt -s nullglob
           for f in public/BG/*_fg.png public/BG/*_fg.jpg public/BG/*_fg.webp; do
