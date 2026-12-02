@@ -1,0 +1,54 @@
+name: render-stills
+
+# Cek tampilan dari HP: Actions > render-stills > Run workflow.
+# Hasil JPG otomatis di-commit ke folder preview/stills/ supaya bisa dibuka langsung di aplikasi GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "ID komposisi Remotion"
+        default: DemoShort
+      frames:
+        description: "Nomor frame dipisah koma"
+        default: "35,355,1050"
+      scale:
+        description: "Skala (0.5 = cepat, 1 = penuh)"
+        default: "0.5"
+
+permissions:
+  contents: write
+
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pasang dependensi
+        run: npm install --no-audit --no-fund
+
+      - name: Render still
+        run: |
+          node scripts/ci-stills.mjs \
+            --comp "${{ inputs.composition }}" \
+            --frames "${{ inputs.frames }}" \
+            --scale "${{ inputs.scale }}" \
+            --out preview/stills
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: preview/stills/
+
+      - name: Simpan ke repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/stills
+          git diff --cached --quiet || git commit -m "preview: stills [skip ci]"
+          git push
