@@ -1,0 +1,35 @@
+name: fix-bg
+
+# Rapikan gambar latar: pindah public/BG -> public/bg, buang akhiran _fg, perbaiki nama.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rapikan gambar
+        run: |
+          mkdir -p public/bg
+          shopt -s nullglob
+          for f in public/BG/*_fg.png public/BG/*_fg.jpg public/BG/*_fg.webp; do
+            b=$(basename "$f")
+            ext="${b##*.}"
+            n="${b%_fg.*}"
+            n="${n// /}"
+            n="${n/rig_deck/rig_dek}"
+            git mv "$f" "public/bg/${n}.${ext}"
+          done
+          git rm -f -q "public/BG/1" || true
+          ls -la public/bg
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Rapikan gambar latar ke public/bg" || echo "tidak ada perubahan"
+          git push
