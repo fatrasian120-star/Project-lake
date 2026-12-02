@@ -49,6 +49,12 @@ jobs:
         working-directory: fw
         run: npm install --no-audit --no-fund
 
+      - name: Siapkan latar video AI (klip -> JPG)
+        working-directory: fw
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+          python3 scripts/prep_backdrops.py
+
       - name: Siapkan audio dummy
         working-directory: fw
         run: |

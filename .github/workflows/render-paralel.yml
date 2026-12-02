@@ -37,7 +37,7 @@ on:
         default: "2"
       audio_path:
         description: "File audio untuk dipasang (kosongkan jika tanpa audio)"
-        default: video/lake-peigneur/voice/voice.wav
+        default: video/lake-peigneur/audio/lake_mix.wav
 
 permissions:
   contents: read
@@ -92,6 +92,12 @@ jobs:
       - name: Pasang dependensi
         working-directory: fw
         run: npm install --no-audit --no-fund
+
+      - name: Siapkan latar video AI (klip -> JPG)
+        working-directory: fw
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+          python3 scripts/prep_backdrops.py
 
       - name: Siapkan audio dummy (Audio di komposisi tidak dipakai saat render)
         working-directory: fw
