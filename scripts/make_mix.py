@@ -84,6 +84,71 @@ put(78.9, thud(90, 40, 0.5), 1.0); put(78.9, hp(noise(int(0.12 * SR)), 800) * en
 for k in range(14): put(f2s(2530) + k * 0.28 + 0.07 * (k % 3), ping([1318, 1568, 1760, 2093][k % 4]), 0.12)  # koin
 bed(89.4, T, 2500, 0.02, 0.15)                                                  # air tenang (twist)
 
+
+# ======================= SFX LAPIS 2 (dunia lebih hidup) =======================
+# Semua sintetis & dikunci ke story.ts. Atur volume global lapis ini lewat SFX2 (0 = mati).
+SFX2 = 1.0
+def put2(t0, x, g=1.0): put(t0, x, g * SFX2)
+def bird(f0=3200, dur=0.18, g=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = f0 * (1 + 0.45 * np.sin(2 * np.pi * (9 + 6 * rng.random()) * t) * np.exp(-t * 5) + 0.35 * t / dur)
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / dur) ** 2).astype(np.float32) * g
+def drip(g=1.0):
+    n = int(0.35 * SR); t = np.arange(n) / SR; f = 900 * np.exp(-t * 14) + 380
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 16)).astype(np.float32) * g
+def bubble(g=1.0):
+    n = int(0.12 * SR); t = np.arange(n) / SR; f = 300 + 1800 * t / 0.12
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 28)).astype(np.float32) * g
+def groan(dur=3.0, f0=95, f1=48, g=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; f = np.linspace(f0, f1, n) * (1 + 0.025 * np.sin(2 * np.pi * 5.5 * t))
+    saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    return lp(saw.astype(np.float32), 420) * np.sin(np.pi * t / dur) ** 1.2 * g
+def riser(dur=1.8, g=1.0):
+    n = int(dur * SR); x = noise(n); y = np.zeros(n, np.float32); step = 2400; k = np.linspace(0, 1, n)
+    for i in range(0, n - step, step):
+        fc = 250 + 7000 * k[i] ** 2.2; y[i:i + step] = bp(x[i:i + step], fc * 0.5, fc * 1.5, 1)
+    return y * (k ** 2.0) * g
+def boom(dur=2.2, g=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; f = 38 + 90 * np.exp(-t * 9)
+    return ((np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.35 * lp(noise(n), 260)) * np.exp(-t * 2.2)).astype(np.float32) * g
+def hum(t0, t1, f0, g, wob=0.0):
+    i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); n = i1 - i0; t = np.arange(n) / SR
+    y = (np.sin(2 * np.pi * f0 * t) + 0.5 * np.sin(2 * np.pi * f0 * 2 * t) + 0.25 * np.sin(2 * np.pi * f0 * 3 * t)).astype(np.float32)
+    e = np.minimum(1, np.minimum(t / 0.8, (t1 - t0 - t) / 1.0)).astype(np.float32)
+    if wob: e = e * (0.75 + 0.25 * np.sin(2 * np.pi * wob * t))
+    sfx[i0:i1] += y * e * g * SFX2
+def rnd_times(t0, t1, n, seed):
+    r = np.random.default_rng(seed); return np.sort(r.uniform(t0, t1, n))
+
+# --- kicau burung & riak air: danau tenang (hook, setting, penutup)
+for (a, b, n) in [(0.4, 4.2, 5), (5.5, 19.0, 11), (89.8, T - 0.5, 9)]:
+    for tt in rnd_times(a, b, n, int(a * 10)):
+        f0 = float(rng.choice([2600, 3100, 3600, 4200]))
+        for k in range(int(rng.integers(2, 5))): put2(tt + k * 0.17, bird(f0 * (1 + 0.05 * k)), 0.05)
+bed(0.0, 4.4, 900, 0.03 * SFX2, 0.35, 60); bed(89.4, T, 900, 0.03 * SFX2, 0.3, 60)    # riak air lembut
+bed(20.3, 29.6, 5000, 0.02 * SFX2, 0.2, 1200)                                          # angin di atas danau (rig bekerja)
+# --- rig bekerja: dengung mesin + denting rantai (f609-888 = 20.3-29.6 dtk)
+hum(20.3, 29.6, 55, 0.05, 1.8)
+for tt in np.arange(20.6, 24.6, 0.55): put2(tt, clunk(260, 0.22, 1.0), 0.16)
+# --- dentuman "menelan", riser sebelum flash hook (f129-133), flash
+put2(2.1, boom(2.4), 0.55); put2(f2s(120), riser(0.45, 1.0), 0.35)
+# --- tambang: dengung lampu, tetes air, retak garam (f408-609 & f951-1332)
+for (a, b) in [(f2s(408), f2s(609)), (f2s(951), f2s(1332))]:
+    hum(a, b, 100, 0.022, 0.0)
+    for tt in rnd_times(a + 0.5, b - 0.3, max(4, int((b - a) * 1.1)), int(a)): put2(tt, drip(), 0.12)
+for tt in (33.5, 36.2, 38.9, 41.0): put2(tt, hp(noise(int(0.22 * SR)), 1200) * env_ad(int(0.22 * SR), 0.002, 0.05), 0.12)
+# --- menjelang tenggelam: rig mengerang + riser panjang, gelembung, gemuruh (43.4-45.2 -> 45.2 dentuman)
+put2(41.2, groan(3.6, 95, 52, 1.0), 0.32); put2(43.3, riser(1.9, 1.0), 0.45)
+put2(45.2, boom(3.0), 0.8)
+for tt in rnd_times(46.0, 57.0, 38, 45): put2(tt, bubble(), 0.07)                       # pusaran bergelembung
+bed(46.0, 57.4, 300, 0.1 * SFX2, 0.2, 30)                                               # gemuruh dalam
+put2(f2s(1566) - 0.1, riser(0.9, 1.0), 0.12)
+# --- bak mandi (f1956-2277) & stempel: sedikit gelembung + 'sedot'
+for tt in rnd_times(f2s(2046), f2s(2260), 18, 77): put2(tt, bubble(), 0.07)
+put2(78.9 - 0.45, riser(0.45, 1.0), 0.3)
+# --- penutup: tiang ukur tenggelam (f2700-2800)
+put2(f2s(2700), groan(2.2, 120, 70, 1.0), 0.14)
+
 # ---- musik latar: pad minor + denyut, ducking terhadap suara ----
 def pad(freqs, t0, t1, g):
     i0, i1 = int(t0 * SR), min(N, int(t1 * SR)); n = i1 - i0; t = np.arange(n) / SR; y = np.zeros(n, np.float32)

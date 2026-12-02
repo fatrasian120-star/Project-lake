@@ -113,7 +113,7 @@ const waterTex = () => ctex("lakeWaterTex", 512, 512, (g, r) => {
   }
 });
 
-export type LakeSet = { root: THREE.Group; boat: THREE.Group; gauge: THREE.Group; rig: THREE.Group; drift: THREE.Group;
+export type LakeSet = { scenery: THREE.Object3D[]; root: THREE.Group; boat: THREE.Group; gauge: THREE.Group; rig: THREE.Group; drift: THREE.Group;
   tub: { root: THREE.Group; water: THREE.Mesh; drain: THREE.Group; plug: THREE.Mesh } };
 
 export const buildLakeSet = (): LakeSet => {
@@ -138,6 +138,7 @@ export const buildLakeSet = (): LakeSet => {
   // kanal sempit memotong tepi kanan (x 30..46, z -7.5), dipakai shot 15 (kanal mengalir terbalik)
   b.add(new THREE.BoxGeometry(16, 0.05, 3).translate(38, 0.43, -7.5), waterM);
   b.build(root, false);
+  const scenery = [...root.children]; // air + tepi + pohon: disembunyikan saat latar video mode "full"
 
   // ---- perahu nelayan (posisi dunia: 0,0,-2.2) ----
   const bb = new Batch();
@@ -251,7 +252,7 @@ export const buildLakeSet = (): LakeSet => {
   tubRoot.position.set(0, 0, -2); tubRoot.visible = false;
 
   root.add(boat, gauge, rig, drift, tubRoot);
-  return { root, boat, gauge, rig, drift, tub: { root: tubRoot, water: tubWater, drain: tubDrain, plug } };
+  return { scenery, root, boat, gauge, rig, drift, tub: { root: tubRoot, water: tubWater, drain: tubDrain, plug } };
 };
 
 // ===============================================================================================================

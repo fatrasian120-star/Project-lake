@@ -1,8 +1,8 @@
 // "Lubang 14 Inci yang Menelan Danau": 97.2 s 2D-in-3D Remotion Short (Lake Peigneur 1980)
 // Full post chain: InkPass -> LensBlur (pre + main) -> [Bloom + NEUTRAL tone map + Grade], MSAA 4. No captions.
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, Audio, getInputProps, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, getInputProps, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
@@ -21,6 +21,7 @@ import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
 import { TOTAL, SHOTS, FLASH_AT, layersAt, dofAt } from "./story";
+import { Fx2D } from "./fx2d";
 
 export const LakeFrames = TOTAL;
 
@@ -56,7 +57,7 @@ const EMPTY_KIT: Kit = {};
 
 const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   const f = useCurrentFrame();
-  const { gl, camera, scene } = useThree();
+  const { gl, camera, scene, invalidate } = useThree();
   const world = useMemo(() => new World(kit), [kit]);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
@@ -104,6 +105,19 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     fx.grain.seed = frame;
   };
 
+  // Latar video AI: tahan render sampai JPG frame ini terpasang sebagai tekstur, lalu paksa gambar ulang.
+  useLayoutEffect(() => {
+    const url = world.backdrop.urlFor(id, f);
+    if (!url || world.backdrop.url === url) return;
+    const h = delayRender(`backdrop shot ${id} f${f}`, { timeoutInMilliseconds: 120000 });
+    world.backdrop.load(url)
+      .catch((e) => console.warn("backdrop gagal:", url, e))
+      .finally(() => {
+        invalidate();
+        requestAnimationFrame(() => requestAnimationFrame(() => continueRender(h)));
+      });
+  }, [f, id, world, invalidate]);
+
   syncFrame(f);
 
   useFrame((_, delta) => {
@@ -149,6 +163,7 @@ export const LakeShort: React.FC = () => {
           }}
         />
       )}
+      <Fx2D />
       <Audio src={staticFile("lake_mix.wav")} />
     </AbsoluteFill>
   );

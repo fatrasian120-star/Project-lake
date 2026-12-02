@@ -13,6 +13,7 @@ import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
+import { VideoBackdrop } from "./backdrop";
 import { SHOTS, camAt, worldState, ShotDef, boatBob, driftPose, TUB_IDS } from "./story";
 
 export const loadKit = async (): Promise<Kit> => ({});
@@ -51,6 +52,9 @@ export class World {
   private moonHalo: THREE.Sprite;
   private lampHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
+  /** latar video AI (kosong bila klip belum ada) */
+  backdrop = new VideoBackdrop();
+  private catcher: THREE.Mesh;
 
   // 2 sets
   private lakeSet: LakeSet;
@@ -126,6 +130,13 @@ export class World {
     this.lakeSet = buildLakeSet();
     this.mineSet = buildMineSet();
     R.add(this.lakeSet.root, this.mineSet.root);
+
+    // ---- 6. Latar video AI + penangkap bayangan (dipakai saat air 3D disembunyikan) ----
+    R.add(this.backdrop.mesh);
+    this.catcher = new THREE.Mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2),
+      new THREE.ShadowMaterial({ color: new THREE.Color("#1a2a44"), opacity: 0.32 }));
+    this.catcher.position.set(0, 0.02, -20); this.catcher.receiveShadow = true; this.catcher.visible = false;
+    R.add(this.catcher);
   }
 
   private shotSun(id: number, s: ShotDef, L: LightPreset) {
@@ -152,7 +163,9 @@ export class World {
 
     // ---- Camera ----
     const c = camAt(id, f);
-    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look);
+    const q0 = cam.quaternion.clone(); // orientasi tanpa roll (latar video dipasang rata, roll ikut kamera)
+    cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
@@ -222,6 +235,11 @@ export class World {
       this.mineSet.flood.scale.set(1.2 + 3.2 * k, 1, 1.6 + 10 * k);
       this.mineSet.flood.position.set(1.0 - 0.45 * k, 0.03 + 0.05 * k, -6 - 4.3 * k);
     }
+    // ---- Latar video AI: tempel ke cakrawala 3D; sembunyikan langit (dan air/tepi bila mode full) ----
+    const bd = this.backdrop.place(id, f, cam, q0);
+    this.sky.visible = !bd.on;
+    for (const o of this.lakeSet.scenery) o.visible = !(bd.on && bd.full && isLake);
+    this.catcher.visible = bd.on && bd.full && isLake;
     this.moonDisc.visible = this.moonHalo.visible = false;
     this.lampHalo.visible = false;
 
