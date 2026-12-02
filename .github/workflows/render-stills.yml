@@ -8,13 +8,13 @@ on:
     inputs:
       composition:
         description: "ID komposisi Remotion"
-        default: DemoShort
+        default: LakeShort
       framework_repo:
         description: "Repo framework (publik)"
         default: ancisaltylayty/2d-in-3d-animation-agent
       frames:
         description: "Nomor frame dipisah koma"
-        default: "35,355,1050"
+        default: "330,770,1010"
       scale:
         description: "Skala (0.5 = cepat, 1 = penuh)"
         default: "0.5"
@@ -55,7 +55,7 @@ jobs:
           mkdir -p public
           python3 - <<'PY'
           import os, wave
-          for n in ["demo_mix.wav", "saham_mix.wav"]:
+          for n in ["demo_mix.wav", "saham_mix.wav", "lake_mix.wav"]:
               p = os.path.join("public", n)
               if not os.path.exists(p):
                   w = wave.open(p, "wb")
