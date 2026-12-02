@@ -104,7 +104,7 @@ const fitText = (
 // ===============================================================================================================
 const waterTex = () => ctex("lakeWaterTex", 512, 512, (g, r) => {
   const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, "#4bb3d2"); gr.addColorStop(1, "#3598c0");
+  gr.addColorStop(0, "#5aa9c6"); gr.addColorStop(1, "#3f8eb2");
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 3; g.lineCap = "round";
   for (let i = 0; i < 70; i++) {
@@ -138,7 +138,7 @@ export const buildLakeSet = (): LakeSet => {
 
   // ---- perahu nelayan (posisi dunia: 0,0,-2.2) ----
   const bb = new Batch();
-  const hullM = lam("lkHull", () => ({ color: "#a9663a" }));
+  const hullM = lam("lkHull", () => ({ color: "#b9743f" }));
   const inM = lam("lkHullIn", () => ({ color: "#d8a266" }));
   const trimM = lam("lkHullTrim", () => ({ color: "#7a4526" }));
   const redM = lam("lkRed", () => ({ color: "#d9423a" }));
@@ -172,7 +172,16 @@ export const buildLakeSet = (): LakeSet => {
   const orangeM = lam("lkOrange", () => ({ color: "#e0662c" }));
   const whiteM = lam("lkHut", () => ({ color: "#ece7dc" }));
   const roofM = lam("lkRoof", () => ({ color: "#b8403a" }));
+  const deckM = lam("lkDeck", () => ({ map: rep(planksHD(), 2, 2) }));
+  const holeM = lam("lkHole", () => ({ color: "#14202a" }));
   rb.add(new THREE.BoxGeometry(6, 1.2, 4.6).translate(0, 0.3, 0), steelM);
+  rb.add(new THREE.BoxGeometry(5.9, 0.04, 4.5).translate(0, 0.92, 0), deckM);
+  rb.add(new THREE.BoxGeometry(0.9, 0.05, 0.9).translate(0, 0.945, 0), holeM); // moon pool tempat pipa masuk
+  for (const sx of [-1, 1]) {
+    rb.add(new THREE.BoxGeometry(0.06, 0.06, 4.5).translate(sx * 2.95, 1.75, 0), yellowM);
+    for (const z of [-2.2, -0.7, 0.8, 2.2]) rb.add(new THREE.BoxGeometry(0.06, 0.85, 0.06).translate(sx * 2.95, 1.33, z), yellowM);
+  }
+  rb.add(new THREE.BoxGeometry(5.9, 0.06, 0.06).translate(0, 1.75, -2.25), yellowM);
   rb.add(new THREE.BoxGeometry(6.04, 0.18, 4.64).translate(0, 0.62, 0), yellowM);
   for (let k = 0; k < 4; k++) {
     const hx = 1.1 - 0.16 * k, hz = 1.0 - 0.15 * k, y0 = 0.9 + 2.0 * k, yc = y0 + 1.0, yt = y0 + 2.0;
@@ -245,7 +254,7 @@ export const buildMineSet = (): MineSet => {
   }
 
   // genangan yang melebar: diskalakan di world.update
-  const flood = new THREE.Mesh(new THREE.BoxGeometry(1, 0.06, 1), lam("mnWater", () => ({ color: "#59bddb" })));
+  const flood = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 36), lam("mnWater", () => ({ color: "#59bddb" })));
   flood.position.set(1.0, 0.03, -6); flood.receiveShadow = true;
   root.add(flood);
   return { root, flood };

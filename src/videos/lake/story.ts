@@ -123,16 +123,16 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<CamPose> = {}): Shot 
 
 // ---- Hero shot (Fase 1 look-dev) ----
 // Shot 4 (2b, f270-408): nelayan di perahu + tiang ukur 3 m. Wide pelan, lalu glide rendah ke arah nelayan.
-const S4a = (f: number) => dolly([1.5, 1.3, 3.6], [0.2, 0.75, -2.2], pushK(f, 270, 0.0025, 0.005, 20), { fov: 38, roll: -0.02 });
-const S4b = (f: number) => dolly([-0.9, 0.85, 0.9], [0.2, 0.55, -2.2], pushK(f, 330, 0.003), { fov: 34, roll: 0.035 });
+const S4a = (f: number) => dolly([2.4, 1.6, 5.8], [0.2, 0.8, -2.2], pushK(f, 270, 0.0025, 0.005, 20), { fov: 46, roll: -0.02 });
+const S4b = (f: number) => dolly([-0.4, 0.95, 1.6], [-0.2, 0.6, -2.2], pushK(f, 350, 0.003), { fov: 34, roll: 0.035 });
 // Shot 7 (3b, f738-807): mata bor tersangkut, kamera dekat di dek rig, push-in cepat.
-const S7a = (f: number) => dolly([1.7, 1.55, -4.6], [0.0, 1.0, -8.0], pushK(f, 738, 0.003, 0.008, 20), { fov: 34, roll: -0.04 });
+const S7a = (f: number) => dolly([2.7, 1.8, -4.0], [0.0, 1.5, -8.0], pushK(f, 738, 0.003, 0.008, 20), { fov: 40, roll: -0.04 });
 // Shot 10 (3e, f951-1098): penambang melihat air merembes; tracking lorong lalu sudut rendah ke genangan.
 const S10a = (f: number) => dolly([0.2, 1.2, 1.2], [0.1, 0.95, -6.0], pushK(f, 951, 0.0025), { fov: 38, roll: 0.02 });
 const S10b = (f: number) => dolly([-0.5, 0.55, -2.6], [0.6, 0.2, -6.0], pushK(f, 1020, 0.003), { fov: 36, roll: -0.05 });
 
 const HERO: Record<number, Key[]> = {
-  4: [{ f: 270, s: S4a }, { f: 330, dur: 24, s: S4b }],
+  4: [{ f: 270, s: S4a }, { f: 350, dur: 24, s: S4b }],
   7: [{ f: 738, s: S7a }],
   10: [{ f: 951, s: S10a }, { f: 1020, dur: 22, s: S10b }],
 };
@@ -179,7 +179,7 @@ export const camAt = (id: number, f: number): CamPose => {
 
 export const dofAt = (f: number): { cInf: number; focus?: (frame: number) => V3 } => {
   const s = shotAt(f);
-  if (s.id === 4 && f >= 330) return { cInf: 12 };
+  if (s.id === 4 && f >= 350) return { cInf: 12 };
   if (s.id === 7 || s.id === 10) return { cInf: 10 };
   return { cInf: 4.5 };
 };

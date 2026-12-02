@@ -326,13 +326,13 @@ const KRU_OUTFIT: Outfit = {
   jacket: "#f2b632", pants: "#2d3b52", boots: "#382419", hat: "cap", cap: "#f6d23c", skin: "#fcfaf5", noButtons: true,
 };
 const PENAMBANG_OUTFIT: Outfit = {
-  jacket: "#5d6b78", pants: "#3a3a44", boots: "#2a1f18", hat: "cap", cap: "#e7e7ea", skin: "#fcfaf5", noButtons: true,
+  jacket: "#5d6b78", pants: "#3a3a44", boots: "#2a1f18", hat: "cap", cap: "#d9483b", skin: "#fcfaf5", noButtons: true,
 };
 const WHO_NELAYAN: Who = { i: 11, o: NELAYAN_OUTFIT, okey: "nelayan" };
 const WHO_KRU1: Who = { i: 12, o: KRU_OUTFIT, okey: "kru1" };
 const WHO_KRU2: Who = { i: 13, o: { ...KRU_OUTFIT, jacket: "#e0662c" }, okey: "kru2" };
 const WHO_TAMBANG1: Who = { i: 14, o: PENAMBANG_OUTFIT, okey: "tambang1" };
-const WHO_TAMBANG2: Who = { i: 15, o: { ...PENAMBANG_OUTFIT, jacket: "#7a5a46" }, okey: "tambang2" };
+const WHO_TAMBANG2: Who = { i: 15, o: { ...PENAMBANG_OUTFIT, jacket: "#7a5a46", cap: "#2fb4a8" }, okey: "tambang2" };
 
 // ---------------- Stage: siapa berdiri di mana, per shot ----------------
 // Fase 1 (look-dev): nelayan (shot 1-4, 16-17, 25-26), kru rig (6-9), penambang (10-12). Aksi per beat menyusul di fase 2.

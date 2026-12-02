@@ -200,7 +200,7 @@ export class World {
       this.lakeSet.boat.rotation.z = 0.02 * Math.sin(ws.t * 1.3);
     } else {
       const k = ws.flood;
-      this.mineSet.flood.scale.set(0.8 + 2.6 * k, 1, 1.2 + 9 * k);
+      this.mineSet.flood.scale.set(1.2 + 3.2 * k, 1, 1.6 + 10 * k);
       this.mineSet.flood.position.set(1.0 - 0.45 * k, 0.03 + 0.05 * k, -6 - 4.3 * k);
     }
     this.moonDisc.visible = this.moonHalo.visible = false;
