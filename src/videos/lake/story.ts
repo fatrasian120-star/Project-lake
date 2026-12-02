@@ -221,9 +221,9 @@ const S16 = (f: number) => dolly([-0.3, 0.85, 0.6], [-0.25, 0.65, -2.2], pushK(f
 const S17a = (f: number) => dolly([-0.1, 1.0, 0.9], [-0.25, 0.7, -2.2], pushK(f, 1842, 0.002), { fov: 34, roll: 0.02 });
 const S17b = (_f: number): Shot => ({ pos: [5.5, 2.2, 4.0], look: [0.5, 0.6, -5.0], fov: 44, roll: 0.0 });
 // Shot 18-20 (6a-6c): bak mandi mengapung di danau (0,0,-2): wide, lalu lubang pembuangan, lalu lubang melebar.
-const S18 = (f: number) => dolly([3.2, 1.7, 2.2], [0, 0.5, -2.0], pushK(f, 1956, 0.002), { fov: 40, roll: -0.02 });
-const S19 = (f: number) => dolly([1.3, 1.0, -0.6], [0.6, 0.15, -2.0], pushK(f, 2052, 0.0025), { fov: 34, roll: 0.04 });
-const S20 = (f: number) => dolly([0.9, 1.3, -1.1], [0.6, 0.1, -2.0], pushK(f, 2166, 0.003), { fov: 38, roll: -0.04 });
+const S18 = (f: number) => dolly([5.5, 2.0, -1.8], [0, 0.4, -2.0], pushK(f, 1956, 0.002), { fov: 42, roll: -0.02 });
+const S19 = (f: number) => dolly([1.0, 1.75, -0.9], [0.6, 0.15, -2.0], pushK(f, 2052, 0.0025), { fov: 34, roll: 0.04 });
+const S20 = (f: number) => dolly([0.85, 1.8, -1.0], [0.6, 0.1, -2.0], pushK(f, 2166, 0.003), { fov: 38, roll: -0.04 });
 // Shot 21-24 (7a-7d): dua kru di tepi danau saling menyalahkan (z -31.5, rumput y 0.4).
 const S21 = (f: number) => dolly([0, 1.35, -26.2], [0, 1.25, -31.5], pushK(f, 2277, 0.0015), { fov: 38, roll: 0.0 });
 const S22 = (f: number) => dolly([-1.0, 1.3, -28.0], [-0.7, 1.25, -31.5], pushK(f, 2340, 0.0025, 0.005, 14), { fov: 36, roll: 0.03 });

@@ -423,7 +423,7 @@ export const stage = (ws: WorldState, cam: CamInfo): Stage => {
     if (id === 22 && f >= 2367) {
       // stempel "TIDAK TERBUKTI" menghantam (kata "terbukti" ~ f2367)
       const pop = 1 + 0.8 * Math.max(0, 1 - (f - 2367) / 6);
-      out.fx.push({ key: "stamp", cw: 560, ch: 260, draw: (p) => fxBadge(p, "TIDAK TERBUKTI", "penyebabnya tak pernah jelas", "#f6ecd2", "#d42f2f"), x: 0, y: 1.3, z: -30.8, w: 1.9 * pop, h: 0.88 * pop, rot: -0.12 });
+      out.fx.push({ key: "stamp", cw: 560, ch: 260, draw: (p) => fxBadge(p, "TIDAK TERBUKTI", "penyebabnya tak pernah jelas", "#f6ecd2", "#d42f2f"), x: -0.7, y: 2.0, z: -31.3, w: 1.0 * pop, h: 0.46 * pop, rot: -0.12 });
     }
     if (id === 24) {
       const ph = Math.round(t * 10) / 10;
