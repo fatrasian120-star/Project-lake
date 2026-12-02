@@ -1,0 +1,60 @@
+{
+  "title": "Lubang 14 Inci yang Menelan Danau",
+  "lang": "id",
+  "beats": [
+    {
+      "id": 1,
+      "name": "hook",
+      "gap_after": 0.45,
+      "text": "Sebuah lubang selebar empat belas inci... menelan satu danau utuh."
+    },
+    {
+      "id": 2,
+      "name": "setting",
+      "gap_after": 0.35,
+      "text": "Louisiana, tahun seribu sembilan ratus delapan puluh. Danau Peigneur cuma sedalam tiga meter, tempat favorit orang memancing. Tapi jauh di bawah dasarnya, ada tambang garam yang sudah menggali sejak seribu sembilan ratus sembilan belas."
+    },
+    {
+      "id": 3,
+      "name": "aksi",
+      "gap_after": 0.35,
+      "text": "Pagi itu, sebuah rig pengebor minyak bekerja di atas danau. Mata bornya tersangkut. Lalu terdengar suara-suara aneh. Para kru memilih lari. Di bawah sana, para penambang melihat air mulai mengalir di lantai terowongan. Air tawar ternyata melarutkan garam. Jadi lubangnya melebar. Dan melebar lagi."
+    },
+    {
+      "id": 4,
+      "name": "snap",
+      "gap_after": 0.4,
+      "text": "Lalu rig itu tenggelam. Disusul tiga belas tongkang, kapal, pepohonan, dan sebagian pulau. Pusaran itu begitu kuat sampai kanal sepanjang sembilan belas kilometer mengalir terbalik."
+    },
+    {
+      "id": 5,
+      "name": "deadpan",
+      "gap_after": 0.4,
+      "text": "Untungnya, tidak ada satu pun orang yang meninggal. Sialnya, danaunya tidak seberuntung itu."
+    },
+    {
+      "id": 6,
+      "name": "analogi",
+      "gap_after": 0.35,
+      "text": "Bayangkan bak mandi yang sumbatnya dicabut. Bedanya, dinding lubang ini terbuat dari garam. Makin deras airnya, makin besar lubangnya."
+    },
+    {
+      "id": 7,
+      "name": "konsekuensi",
+      "gap_after": 0.35,
+      "text": "Siapa yang salah? Tidak pernah terbukti. Bor salah tempat, atau peta tambangnya yang keliru. Yang jelas, perusahaan bor dan kontraktornya akhirnya membayar ganti rugi."
+    },
+    {
+      "id": 8,
+      "name": "twist",
+      "gap_after": 0.6,
+      "text": "Danau dangkal itu kini jadi salah satu danau terdalam di Louisiana. Semua gara-gara satu lubang kecil."
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Lake_Peigneur",
+    "https://64parishes.org/entry/lake-peigneur-drilling-accident",
+    "https://www.worldatlas.com/bodies-of-water/the-day-lake-peigneur-disappeared.html",
+    "https://www.iflscience.com/in-1980-lake-peigneur-disappeared-swallowing-most-of-an-island-and-reversing-a-canal-75737"
+  ]
+}
