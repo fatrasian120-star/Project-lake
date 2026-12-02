@@ -7,11 +7,11 @@
 // - Popping 2D FX cards (fxBurst, fxStars, fxCreak, fxMoneyFly, fxCryptoSwarm, fxBadge)
 import * as THREE from "three";
 import {
-  Pen, bodyFront, bodySide, fxShadow, fxContact, fxBurst, fxStars, fxCreak,
+  Pen, bodyFront, bodySide, fxShadow, fxContact, fxBurst, fxStars, fxCreak, fxSplash, fxRing,
   Outfit, FrontOpts, SideOpts, INK,
   PAK_BUDI_OUTFIT, BRO_KEVIN_OUTFIT, PAK_DARMA_OUTFIT, BANG_NIK_OUTFIT,
 } from "./toon";
-import { FPS, SHOTS, clamp01, smooth, WorldState, boatBob, RIG_IDS, LAKE_CAST_IDS, MINE_CAST_IDS } from "./story";
+import { FPS, SHOTS, clamp01, smooth, lerp, WorldState, boatBob, RIG_CREW_IDS, LAKE_CAST_IDS, MINE_CAST_IDS, WHIRL_IDS, SINK_F0, SINK_F1, whirlSize, chevronX } from "./story";
 import { LightName } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -318,6 +318,34 @@ const fxBadge = (p: Pen, text: string, sub: string, bg: string, fg: string) => {
   g.fillText(sub, 272, 174);
 };
 
+
+/** pusaran air (dilihat dari atas) pada kanvas 600x600; berputar lewat rotasi mesh, jadi gambarnya tetap */
+const fxWhirl = (p: Pen) => {
+  const g = p.g;
+  g.lineCap = "round"; g.lineJoin = "round";
+  const hole = g.createRadialGradient(300, 300, 10, 300, 300, 300);
+  hole.addColorStop(0, "rgba(12,38,60,0.95)"); hole.addColorStop(0.35, "rgba(30,90,130,0.75)"); hole.addColorStop(1, "rgba(60,150,190,0)");
+  g.fillStyle = hole; g.beginPath(); g.arc(300, 300, 300, 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < 5; k++) {
+    g.beginPath();
+    for (let r = 40; r <= 285; r += 5) {
+      const a = (k * Math.PI * 2) / 5 + r * 0.021;
+      const x = 300 + r * Math.cos(a), y = 300 + r * Math.sin(a);
+      if (r === 40) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = "rgba(240,250,255,0.9)"; g.lineWidth = 12; g.stroke();
+  }
+};
+
+/** chevron panah putih menunjuk ke +x pada kanvas 200x200 */
+const fxChevron = (p: Pen) => {
+  const g = p.g;
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(60, 30); g.lineTo(140, 100); g.lineTo(60, 170);
+  g.strokeStyle = INK; g.lineWidth = 44; g.stroke();
+  g.strokeStyle = "#f6fcff"; g.lineWidth = 26; g.stroke();
+};
+
 // ---------------- Character Roster (Lake Peigneur) ----------------
 const NELAYAN_OUTFIT: Outfit = {
   jacket: "#e08a2e", pants: "#3b4a5e", boots: "#2f2a24", hat: "cap", cap: "#e8cf8a", skin: "#fcfaf5", noButtons: true,
@@ -354,16 +382,56 @@ export const stage = (ws: WorldState, cam: CamInfo): Stage => {
   if (LAKE_CAST_IDS.includes(id)) {
     // nelayan duduk di perahu (perahu di 0,0,-2.2; lantai perahu y = 0.2)
     add(WHO_NELAYAN, -0.25, 0.2 + boatBob(t), -2.2, idle(WHO_NELAYAN, "smile_closed", 1, { mode: "sit" }), 0.82, false);
-  } else if (RIG_IDS.includes(id)) {
-    // kru di dek rig (dek setinggi y = 0.9, pusat rig 0,0,-8)
+  } else if (RIG_CREW_IDS.includes(id)) {
+    // kru di dek rig (dek setinggi y = 0.9, pusat rig 0,0,-8); shot 9 mereka berlari ke kanan (kamera ikut)
     const ex = id === 7 ? "shock" : id === 8 || id === 9 ? "nervous" : "smile";
-    add(WHO_KRU1, -0.9, 0.9, -6.6, idle(WHO_KRU1, ex, 1, { look: 1 }), 0.8, false);
-    add(WHO_KRU2, 1.1, 0.9, -6.5, idle(WHO_KRU2, ex, -1, { facing: -1 }), 0.8, false);
+    if (id === 9) {
+      const s9 = SHOTS[8], u = smooth((f - s9.a) / (s9.b - s9.a)), cx = lerp(-0.2, 2.4, u);
+      const run = (who: Who) => ({ ...idle(who, "shock", 1, { facing: 1 }), mode: "march" as const, phase: q(t * 2.2 + who.i, 20) });
+      add(WHO_KRU1, cx - 0.35, 0.9, -6.6, run(WHO_KRU1), 0.8, false);
+      add(WHO_KRU2, cx + 0.35, 0.9, -6.5, run(WHO_KRU2), 0.8, false);
+    } else {
+      add(WHO_KRU1, -0.9, 0.9, -6.6, idle(WHO_KRU1, ex, 1, { look: 1 }), 0.8, false);
+      add(WHO_KRU2, 1.1, 0.9, -6.5, idle(WHO_KRU2, ex, -1, { facing: -1 }), 0.8, false);
+    }
+    if (id === 8) {
+      // retakan/derit pada pipa bor: tiga garis getar di kiri-kanan pipa
+      for (const [cx, cy, cz] of [[-0.55, 2.1, -7.2], [0.55, 2.4, -7.2], [0.0, 3.2, -7.4]] as const) {
+        const tk = Math.round(t * 30) % 6;
+        out.fx.push({ key: `creak|${tk}`, cw: 300, ch: 300, draw: (p) => fxCreak(p, tk / 6), x: cx, y: cy, z: cz, w: 1.3, h: 1.3, soft: false });
+      }
+    }
   } else if (MINE_CAST_IDS.includes(id)) {
     // dua penambang di lorong, menatap air yang merembes di dinding kanan
     const ex = id === 10 ? "nervous" : "shock";
     add(WHO_TAMBANG1, -0.5, 0, -4.6, idle(WHO_TAMBANG1, ex, 1), 0.85);
     add(WHO_TAMBANG2, 0.6, 0, -6.4, idle(WHO_TAMBANG2, ex, 1, { facing: -1 }), 0.85);
+  }
+  if (WHIRL_IDS.includes(id)) {
+    // percikan di pangkal rig yang tenggelam (shot 13-14 awal)
+    if (id === 13 && f >= SINK_F0 - 6 && f < SINK_F1) {
+      for (const [k, sx] of [[0, -2.7], [1, 2.7]] as const) {
+        const tt = (((f - SINK_F0 + k * 18) % 36) + 36) % 36 / 36, q2 = Math.round(tt * 12) / 12;
+        out.fx.push({ key: `splash|${q2}`, cw: 800, ch: 800, draw: (p) => fxSplash(p, q2), x: sx, y: 2.0, z: -5.9, w: 4, h: 4 });
+      }
+    }
+    // cincin air + pusaran
+    const ws2 = whirlSize(f);
+    if (ws2 > 0) {
+      out.fx.push({ key: "whirl", cw: 600, ch: 600, draw: (p) => fxWhirl(p), x: 0, y: 0.05, z: -8, w: ws2, h: ws2, flat: true, rot: -t * 2.0, soft: true });
+    }
+    if (id === 13 && f >= SINK_F0 - 6) {
+      for (const k of [0, 1]) {
+        const tt = (((f - SINK_F0 + k * 20) % 40) + 40) % 40 / 40, q2 = Math.round(tt * 20) / 20;
+        out.fx.push({ key: `ring|${q2}`, cw: 600, ch: 600, draw: (p) => fxRing(p, q2), x: 0, y: 0.06, z: -8, w: 9, h: 9, flat: true, soft: true });
+      }
+    }
+    // kanal terbalik: panah menuju danau
+    if (id === 15) {
+      for (let k = 0; k < 10; k++) {
+        out.fx.push({ key: "chev", cw: 200, ch: 200, draw: (p) => fxChevron(p), x: chevronX(f, k), y: 0.47, z: -7.5, w: 1.5, h: 1.5, flat: true, rot: Math.PI });
+      }
+    }
   }
   void f; void clamp01; void smooth; void hopY;
   return out;

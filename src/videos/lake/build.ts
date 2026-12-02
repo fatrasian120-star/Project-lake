@@ -113,7 +113,7 @@ const waterTex = () => ctex("lakeWaterTex", 512, 512, (g, r) => {
   }
 });
 
-export type LakeSet = { root: THREE.Group; boat: THREE.Group; gauge: THREE.Group; rig: THREE.Group };
+export type LakeSet = { root: THREE.Group; boat: THREE.Group; gauge: THREE.Group; rig: THREE.Group; drift: THREE.Group };
 
 export const buildLakeSet = (): LakeSet => {
   const root = new THREE.Group(), boat = new THREE.Group(), gauge = new THREE.Group(), rig = new THREE.Group();
@@ -134,6 +134,8 @@ export const buildLakeSet = (): LakeSet => {
     addTree(b, -29 - (i % 2) * 3, 0.4, -4 - i * 7, 4.4 + (i % 3) * 0.4, 101 + i * 5);
     addTree(b, 29 + (i % 2) * 3, 0.4, -4 - i * 7, 4.4 + (i % 3) * 0.4, 151 + i * 5);
   }
+  // kanal sempit memotong tepi kanan (x 30..46, z -7.5), dipakai shot 15 (kanal mengalir terbalik)
+  b.add(new THREE.BoxGeometry(16, 0.05, 3).translate(38, 0.43, -7.5), waterM);
   b.build(root, false);
 
   // ---- perahu nelayan (posisi dunia: 0,0,-2.2) ----
@@ -200,8 +202,27 @@ export const buildLakeSet = (): LakeSet => {
   rig.add(warn);
   rig.position.set(0, 0, -8);
 
-  root.add(boat, gauge, rig);
-  return { root, boat, gauge, rig };
+  // ---- 13 tongkang + 4 pohon hanyut (shot 14), diposisikan per frame di World.update lewat driftPose ----
+  const drift = new THREE.Group();
+  const bargeCols = ["#8a6a4a", "#6d7f8c", "#a2503c", "#5a7a5a"];
+  for (let i = 0; i < 13; i++) {
+    const g = new THREE.Group(), bgb = new Batch(), col = bargeCols[i % 4];
+    const hm = lam(`lkBarge${col}`, () => ({ color: col }));
+    bgb.add(new THREE.BoxGeometry(2.4, 0.35, 1.0).translate(0, 0.05, 0), hm);
+    bgb.add(new THREE.BoxGeometry(1.0, 0.3, 0.7).translate(0.3, 0.38, 0), trimM);
+    bgb.build(g, true);
+    drift.add(g);
+  }
+  for (let j = 0; j < 4; j++) {
+    const g = new THREE.Group(), tb = new Batch();
+    addTree(tb, 0, 0, 0, 3.2, 301 + j * 13);
+    tb.build(g, true);
+    drift.add(g);
+  }
+  drift.visible = false;
+
+  root.add(boat, gauge, rig, drift);
+  return { root, boat, gauge, rig, drift };
 };
 
 // ===============================================================================================================
