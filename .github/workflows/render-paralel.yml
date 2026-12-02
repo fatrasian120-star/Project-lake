@@ -97,9 +97,16 @@ jobs:
         working-directory: fw
         run: |
           mkdir -p public
-          for n in demo_mix.wav saham_mix.wav; do
-            [ -f "public/$n" ] || ffmpeg -y -f lavfi -i anullsrc=r=48000:cl=mono -t 120 "public/$n"
-          done
+          python3 - <<'PY'
+          import os, wave
+          for n in ["demo_mix.wav", "saham_mix.wav"]:
+              p = os.path.join("public", n)
+              if not os.path.exists(p):
+                  w = wave.open(p, "wb")
+                  w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)
+                  w.writeframes(b"\x00\x00" * 48000 * 120)
+                  w.close()
+          PY
 
       - name: Render shard ${{ matrix.i }} (${{ matrix.start }}-${{ matrix.end }})
         working-directory: fw
@@ -131,6 +138,11 @@ jobs:
           pattern: part-*
           path: parts
           merge-multiple: true
+
+      - name: Pasang ffmpeg
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+          ffmpeg -version | head -1
 
       - name: Gabung potongan
         run: |
